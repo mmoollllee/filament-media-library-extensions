@@ -5,6 +5,18 @@ All notable changes to `mmoollllee/filament-media-library-extensions` will be do
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **A consumed upload bucket leaves nothing behind** — processing the inline
+  uploads used to leave an empty list under the field's name in the page's state
+  (`data.mle_pending_uploads.<field> = []`), also for a file that was refused and
+  selected nothing. A form that compares its data with what it started with —
+  Filament's unsaved-changes alert — read it as an edit and warned on leaving.
+  The emptied bucket, and `mle_pending_uploads` once no other picker's bucket is
+  left in it, are now forgotten (`PickerUploads::forgetPendingUploads()`).
+
 ## [0.2.1] — Actions above the chosen files
 
 ### Changed

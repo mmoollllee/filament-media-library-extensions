@@ -49,6 +49,9 @@ class PickerUploads
      * consumed — a settling upload batch must not sweep files of a
      * concurrently uploading batch (which may target another folder).
      *
+     * A bucket that ends up empty is forgotten rather than left as an empty
+     * list ({@see forgetPendingUploads()}).
+     *
      * @param  list<string>|null  $onlyUploadKeys
      * @return Collection<int, TemporaryUploadedFile>
      */
@@ -60,13 +63,40 @@ class PickerUploads
             ->filter(fn (mixed $file, int|string $uploadKey): bool => $file instanceof TemporaryUploadedFile
                 && ($onlyUploadKeys === null || in_array((string) $uploadKey, $onlyUploadKeys, true)));
 
-        data_set(
-            $livewire,
-            $pendingUploadsStatePath,
-            $onlyUploadKeys === null ? [] : $allPendingUploads->except($consumedUploads->keys())->all(),
-        );
+        $remainingUploads = $onlyUploadKeys === null
+            ? []
+            : $allPendingUploads->except($consumedUploads->keys())->all();
+
+        if ($remainingUploads === []) {
+            static::forgetPendingUploads($livewire, $pendingUploadsStatePath);
+        } else {
+            data_set($livewire, $pendingUploadsStatePath, $remainingUploads);
+        }
 
         return $consumedUploads->values();
+    }
+
+    /**
+     * Remove an emptied bucket — and `mle_pending_uploads` itself once no other
+     * picker's bucket is left in it — so the form data returns to the shape it
+     * had before the first drop.
+     *
+     * Left as an empty list under the field's name, the bucket stays in the
+     * page's state for good, also after a refused file that selected nothing,
+     * and a form that compares its data with what it started with (Filament's
+     * unsaved-changes alert) reads it as an edit.
+     */
+    public static function forgetPendingUploads(Component $livewire, string $pendingUploadsStatePath): void
+    {
+        data_forget($livewire, $pendingUploadsStatePath);
+
+        $containerPath = Str::beforeLast($pendingUploadsStatePath, '.');
+
+        // A form without a root state path keeps the container as a property of the
+        // component itself, which cannot be unset: only a nested one goes.
+        if (str_contains($containerPath, '.') && data_get($livewire, $containerPath) === []) {
+            data_forget($livewire, $containerPath);
+        }
     }
 
     /**
