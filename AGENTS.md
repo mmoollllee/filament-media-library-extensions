@@ -60,6 +60,14 @@ through `configureUsing()`, a driver trait, a copied field view and one JS asset
    foreign content observers; removing it revives a page freeze on list-heavy
    pages (filament/support v5.7.x leaks aria-sync observers across morphs).
    Delete it once the dropdown component disconnects its own observers.
+9. **Preview navigation swaps the preview in place**
+   (`MediaPickerPreviewAction::replaceWithFile()`). The nav action is itself
+   mounted on top of the preview, so popping the top and mounting the sibling
+   stacks one preview per step; `unmountAction()` syncs the browser at every
+   pop (the modal blinks); `replaceMountedAction()` wipes the stack below,
+   including an action form holding the picker. Hence the stack is cut back to
+   the preview's index without a sync — plus the schema cache from that index
+   on, or the sibling renders the old file's image.
 
 ## Maintenance duties
 

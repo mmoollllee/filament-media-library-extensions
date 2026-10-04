@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Browsing the preview no longer piles up modals** — "Previous" / "Next" (and
+  the arrow keys) mounted the next file's preview on top of the last one, so
+  closing it after browsing took one click per file seen. The preview is now
+  swapped in place: the modal stays open, only its content changes, and one
+  click closes it — also for a picker in an action's form, whose modal and
+  input stay as they were.
 - **A consumed upload bucket leaves nothing behind** — processing the inline
   uploads used to leave an empty list under the field's name in the page's state
   (`data.mle_pending_uploads.<field> = []`), also for a file that was refused and

@@ -124,30 +124,54 @@ class MediaPickerPreviewAction extends PreviewAction
                     return;
                 }
 
-                $livewire = $action->getLivewire();
-
-                // `replaceMountedAction()` resets the ENTIRE mounted stack.
-                // When the preview sits on top of another modal (the picker's
-                // selection modal, or a picker rendered inside an action's
-                // form), that would close the parent and discard its input —
-                // pop only the preview instead and mount the sibling on top.
-                if (count($livewire->getMountedActions()) > 1) {
-                    $livewire->unmountAction(cancelParentActions: false);
-                    $livewire->mountAction(
-                        $parentAction->getName(),
-                        ['fileKey' => $targetFileKey],
-                        $parentAction->getContext(),
-                    );
-
-                    return;
-                }
-
-                $livewire->replaceMountedAction(
-                    $parentAction->getName(),
-                    ['fileKey' => $targetFileKey],
-                    $parentAction->getContext(),
-                );
+                $parentAction->replaceWithFile($targetFileKey);
             });
+    }
+
+    /**
+     * Swaps this preview for the preview of another file, at the same place in
+     * the mounted stack: the modal stays open and only its content changes, so
+     * closing it after browsing returns straight to where it was opened from.
+     *
+     * The navigation action that calls this is mounted on top of the preview
+     * itself, so popping the topmost action and mounting the sibling would
+     * stack one more preview per step. Neither public API swaps in place:
+     * `replaceMountedAction()` empties the whole stack — closing an action
+     * whose form holds the picker and discarding its input — and every
+     * `unmountAction()` syncs the modals in the browser, which would close the
+     * preview and open it again (a blink, and in between the modal below
+     * shows). The stack is therefore cut back to the modals
+     * below this preview the way `unmountAction()` does it, minus that sync;
+     * the sibling then mounts at this preview's index, so the one sync that
+     * follows names the modal that is already open.
+     */
+    protected function replaceWithFile(string $fileKey): void
+    {
+        $livewire = $this->getLivewire();
+        $nestingIndex = $this->getNestingIndex() ?? 0;
+        $name = $this->getName();
+        $context = $this->getContext();
+
+        (function () use ($nestingIndex): void {
+            array_splice($this->mountedActions, $nestingIndex);
+
+            if ($this->cachedMountedActions !== null) {
+                array_splice($this->cachedMountedActions, $nestingIndex);
+            }
+
+            // Schemas are cached by nesting index: without this, the sibling
+            // would be handed the schema of the preview it replaces.
+            foreach (array_keys($this->cachedSchemas) as $schemaName) {
+                if (
+                    str_starts_with($schemaName, 'mountedActionSchema')
+                    && ((int) substr($schemaName, strlen('mountedActionSchema'))) >= $nestingIndex
+                ) {
+                    unset($this->cachedSchemas[$schemaName]);
+                }
+            }
+        })->call($livewire);
+
+        $livewire->mountAction($name, ['fileKey' => $fileKey], $context);
     }
 
     protected function resolveSiblingFileKeyByOffset(int $offset): ?string
