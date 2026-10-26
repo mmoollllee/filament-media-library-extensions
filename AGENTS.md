@@ -55,12 +55,7 @@ through `configureUsing()`, a driver trait, a copied field view and one JS asset
    `alpineClickHandler`. The takeover variant disables `wire:click`, which
    leaves every upload button dead when the asset is missing (unpublished
    assets, JS error) — the FilePond modal must stay the natural fallback.
-8. **The `MutationObserver.prototype.observe` guard is narrowed on purpose** to
-   attribute-only observers inside `.fi-dropdown`. Widening it would disconnect
-   foreign content observers; removing it revives a page freeze on list-heavy
-   pages (filament/support v5.7.x leaks aria-sync observers across morphs).
-   Delete it once the dropdown component disconnects its own observers.
-9. **Preview navigation swaps the preview in place**
+8. **Preview navigation swaps the preview in place**
    (`MediaPickerPreviewAction::replaceWithFile()`). The nav action is itself
    mounted on top of the preview, so popping the top and mounting the sibling
    stacks one preview per step; `unmountAction()` syncs the browser at every

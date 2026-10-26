@@ -1,6 +1,6 @@
 {{--
     Copy of `filament-explore::filament.forms.components.file-picker`
-    (ralphjsmit/laravel-filament-explore v1.1.2), extended with the `upload`
+    (ralphjsmit/laravel-filament-explore v1.1.8), extended with the `upload`
     action rendered next to the select action. The actions come first, right
     under the label, and the chosen files below them, so pickers side by side
     keep their buttons in one line whether or not they hold files. Re-diff

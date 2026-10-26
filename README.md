@@ -10,11 +10,9 @@ Extensions for [Filament Media Library Pro](https://ralphjsmit.com/filament-medi
 - **Slim tile actions** (`slim_tile_actions`, default off) — optional UI simplification replacing the vendor tile action set by plain preview/move/delete buttons; download and duplicate move to the file info sidebar.
 - **Thumbnail-sized previews** — file tiles are square and stretch to their grid column, so a single-file field renders its preview as tall as the field is wide. The package gives every `MediaPicker` a container-breakpoint column ladder instead, keeping tiles at roughly 6–9rem whatever the field width. Override it app-wide in your own service provider with `MediaPicker::configureUsing(fn (MediaPicker $picker) => $picker->gridColumns(4))` (`null` restores the vendor default) or per field with `->gridColumns(...)` — both run after the package's.
 
-The bundled JS also ships a narrow `MutationObserver` guard for a Filament dropdown observer leak (filament/support v5.7.x): dropdowns re-initialized across Livewire morphs leave stale aria-sync observers behind, which can escalate into a page-freezing loop on list-heavy pages. The guard keeps one active attribute-sync observer per dropdown element and can be dropped once fixed upstream.
-
 ## Requirements
 
-- PHP 8.2+, Filament v5, Livewire v3/v4
+- PHP 8.2+, Filament v5.8.3+, Livewire v3/v4
 - [Filament Media Library Pro](https://ralphjsmit.com/filament-media-library) v4.1+ — a commercial package distributed via `https://satis.ralphjsmit.com`, so your app needs that composer repository (and a valid license) configured before installing this one.
 
 ## Installation

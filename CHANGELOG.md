@@ -5,6 +5,23 @@ All notable changes to `mmoollllee/filament-media-library-extensions` will be do
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+
+- **Dropdown observer guard** — the `MutationObserver.prototype.observe` patch
+  kept one aria-sync observer per `.fi-dropdown` element while Filament's
+  dropdowns leaked them across Livewire morphs. Filament fixed the leak in
+  5.8.3: a dropdown's `destroy()` disconnects its observer. The package now
+  requires `filament/filament` ^5.8.3 and no longer patches the browser's
+  `MutationObserver`.
+
+### Changed
+
+- **The MediaPicker view is a copy of explore v1.1.8** — re-diffed; the picker
+  view of `ralphjsmit/laravel-filament-explore` is unchanged up to v1.1.8 apart
+  from what the package adds.
+
 ## [0.2.2] — Preview browsing in place, no leftover upload buckets
 
 ### Fixed

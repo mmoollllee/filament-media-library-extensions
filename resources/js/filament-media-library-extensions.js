@@ -226,52 +226,6 @@
         })
     }
 
-    // ------------------------------------------- dropdown observer leak fix
-    //
-    // Filament's `filamentDropdown` component (filament/support v5.7.1)
-    // creates MutationObservers in `init()` and never disconnects them. When
-    // a Livewire morph shifts reused file tiles (e.g. an inline upload
-    // inserting into the list), Alpine re-initializes the moved dropdowns
-    // while the stale observers stay alive — observers with different random
-    // panel ids then rewrite `aria-controls`/`id` against each other in an
-    // infinite `syncAria` loop, freezing the page.
-    //
-    // Rule enforced here: a dropdown element only ever has ONE active
-    // attribute-sync observer — registering a new one (a re-init) disconnects
-    // the stale ones. The guard is narrowed to attribute-only observers
-    // (`attributeFilter` without childList/subtree — the signature of the
-    // leaking dropdown observers), so foreign content observers inside a
-    // dropdown are never touched, and the cheap options check runs before
-    // any DOM walk. `disconnect()` is observer-global by spec — an
-    // attribute-only multi-target observer would lose all its targets, which
-    // is exactly right for Filament's own dropdown observer (one observer
-    // covering panel + trigger). Remove once fixed upstream (dropdown
-    // `destroy()` disconnect).
-    const originalMutationObserve = MutationObserver.prototype.observe
-
-    MutationObserver.prototype.observe = function (target, options) {
-        if (
-            options?.attributeFilter
-            && !options.childList
-            && !options.subtree
-            && target instanceof Element
-            && target.closest?.('.fi-dropdown')
-        ) {
-            target.__mleDropdownObservers ??= new Set()
-
-            target.__mleDropdownObservers.forEach((staleObserver) => {
-                if (staleObserver !== this) {
-                    staleObserver.disconnect()
-                    target.__mleDropdownObservers.delete(staleObserver)
-                }
-            })
-
-            target.__mleDropdownObservers.add(this)
-        }
-
-        return originalMutationObserve.call(this, target, options)
-    }
-
     onLivewireReady(() => {
         window.Livewire.hook?.('morph', detachGhostsForMorph)
         window.Livewire.hook?.('morphed', reattachGhostsAfterMorph)
