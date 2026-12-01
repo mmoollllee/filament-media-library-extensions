@@ -1,13 +1,18 @@
 {{--
     Copy of `filament-explore::filament.forms.components.file-picker`
-    (ralphjsmit/laravel-filament-explore v1.1.8), extended with the `upload`
+    (ralphjsmit/laravel-filament-explore v1.1.9), extended with the `upload`
     action rendered next to the select action. The actions come first, right
     under the label, and the chosen files below them, so pickers side by side
     keep their buttons in one line whether or not they hold files. Re-diff
     against the original view when updating the explore package.
+
+    Explore up to v1.1.8 builds the file grid and its sortable in PHP (one
+    `Grid` child component); v1.1.9 hands over the bare file components and
+    renders the grid here. Both are supported, see the files block below.
 --}}
 @php
-    use Illuminate\View\ComponentAttributeBag;
+    use Filament\Schemas\Components\Grid;
+    use Filament\Support\View\ComponentAttributeBag;
     use Mmoollllee\FilamentMediaLibraryExtensions\Filament\Actions\ProcessInlineUploadsAction;
     use Mmoollllee\FilamentMediaLibraryExtensions\Support\PickerUploads;
     use RalphJSmit\Filament\Explore\Authorization\FileAbility;
@@ -136,7 +141,42 @@
             x-ref="files"
             class="mt-4"
         >
-            {{ $getChildSchema($field::FILES_SCHEMA_KEY) }}
+            @php
+                $filesSchema = $getChildSchema($field::FILES_SCHEMA_KEY);
+                $fileComponents = $filesSchema?->getComponents() ?? [];
+            @endphp
+
+            @if (collect($fileComponents)->contains(fn ($fileComponent): bool => $fileComponent instanceof Grid))
+                {{-- Explore up to v1.1.8: the schema brings its own grid and sortable. --}}
+                {{ $filesSchema }}
+            @else
+                <div class="fi-grid-ctn">
+                    <ul
+                        {{
+                            (new ComponentAttributeBag)
+                                ->grid($getGridColumns())
+                                ->merge([
+                                    'x-sortable' => $isReorderable,
+                                    'x-on:end.stop' => $isReorderable ? 'reorderFiles($event.target.sortable.toArray())' : false,
+                                ], escape: false)
+                                ->class(['fi-rjs-explore gap-4'])
+                        }}
+                    >
+                        @foreach ($fileComponents as $fileComponent)
+                            <li
+                                wire:key="{{ $fileComponent->getLivewireKey() }}.item"
+                                x-data="filamentSchemaComponent({{ \Illuminate\Support\Js::from($fileComponent->getAlpineScopeConfiguration()) }})"
+                                @if ($isReorderable)
+                                    x-sortable-item="{{ $fileComponent->getFile()->getKeyHash() }}"
+                                    x-sortable-handle
+                                @endif
+                            >
+                                {{ $fileComponent }}
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
         </div>
         <p
             class="mt-2 text-gray-500"

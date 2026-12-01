@@ -51,11 +51,11 @@ Each feature (`upload_button`, `inline_upload`, `dropzone`, `auto_select_uploads
 
 ## Note on the field view
 
-The upload button placement requires a copy of the explore package's `file-picker` view (`resources/views/filament/forms/components/media-picker.blade.php`). Re-diff it against `filament-explore::filament.forms.components.file-picker` when updating `ralphjsmit/laravel-filament-explore` (currently based on v1.1.2).
+The upload button placement requires a copy of the explore package's `file-picker` view (`resources/views/filament/forms/components/media-picker.blade.php`). Re-diff it against `filament-explore::filament.forms.components.file-picker` when updating `ralphjsmit/laravel-filament-explore` (currently based on v1.1.9; it still renders the file grid that explore up to v1.1.8 builds in PHP).
 
 ## Contributing & tests
 
-The package ships no test suite of its own — it is covered from the consuming app (Filament resource tests plus a Pest v4 browser suite for the JS upload pipeline), because both runtime dependencies are license-gated and the interesting failure modes are Livewire-morph and browser behaviour. `AGENTS.md` documents the load-bearing invariants (security gates on the inline upload action, ghost-tile/morph rules, the dropdown observer guard, the vendor view re-diff duty) — read it before changing anything in `src/` or `resources/js/`.
+The package ships no test suite of its own — it is covered from the consuming app (Filament resource tests plus a Pest v4 browser suite for the JS upload pipeline), because both runtime dependencies are license-gated and the interesting failure modes are Livewire-morph and browser behaviour. `AGENTS.md` documents the load-bearing invariants (security gates on the inline upload action, ghost-tile/morph rules, the vendor view re-diff duty) — read it before changing anything in `src/` or `resources/js/`.
 
 ## Limitations
 

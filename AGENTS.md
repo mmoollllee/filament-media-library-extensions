@@ -67,9 +67,16 @@ through `configureUsing()`, a driver trait, a copied field view and one JS asset
 ## Maintenance duties
 
 - `resources/views/filament/forms/components/media-picker.blade.php` is a copy of
-  `filament-explore::filament.forms.components.file-picker` (v1.1.2) plus the
-  inline config attribute, the upload button and the ghost fallback host.
-  **Re-diff it against the vendor view when updating explore.**
+  `filament-explore::filament.forms.components.file-picker` (v1.1.9) plus the
+  inline config attribute, the upload button and the ghost fallback host, with
+  the action row moved above the files (the vendor's trailing action block is
+  gone; hence `mt-4` on the bulk-selection header and the files, `mt-2` on the
+  empty state). **Re-diff it against the vendor view when updating explore.**
+  It also renders the `Grid` child component explore up to v1.1.8 builds in
+  PHP; drop that branch only together with raising the requirement to
+  `ralphjsmit/laravel-filament-media-library` ^4.1.9 (which pins explore
+  1.1.9) — older installs would render their whole `Grid` as one list item,
+  and a reorderable picker would fail on `getFile()`.
 - Run `php artisan filament:assets` after touching `resources/js|css` — asset
   URLs are content-hashed against the *published* copies.
 - Only use utility classes that already appear in the vendor blades: the app's
@@ -87,4 +94,7 @@ The package ships no test suite; it is covered from the consuming app
 (`MediaLibraryExtensionsTest` for the actions/wiring, a Pest v4 browser suite for
 the JS pipeline). When changing behaviour here, run those suites — the JS
 pipeline (ghost placement, morph interplay, capture-phase clicks) only fails in a
-real browser.
+real browser. The view renders one of two file grids by explore version: run the
+suites against an app on explore ≤1.1.8 and one on 1.1.9 (a clone updated to
+`ralphjsmit/laravel-filament-media-library` 4.1.9 will do), and try
+drag-reordering in both.
