@@ -5,6 +5,17 @@ All notable changes to `mmoollllee/filament-media-library-extensions` will be do
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.4] — Upload ghosts on Filament 5.11 and later
+
+### Fixed
+
+- **An inline upload's ghost tile keeps its own cell on Filament 5.11 and
+  later.** The ghost clones the classes of the grid cell the anchor tile sits
+  in. Since 5.11 Filament wraps schema components in `.fi-sc-liberated`, a
+  `display: contents` element without a box of its own, so the ghost took that
+  class and lost its box: no cell size and no pulse of its own. The ghost now
+  clones the grid item inside such wrappers.
+
 ## [0.2.3] — Without the dropdown observer guard
 
 ### Removed
