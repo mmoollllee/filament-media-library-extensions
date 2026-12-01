@@ -5,6 +5,27 @@ All notable changes to `mmoollllee/filament-media-library-extensions` will be do
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.5] — MediaPicker grid on explore 1.1.9
+
+### Fixed
+
+- **The MediaPicker shows its file grid and drag-reordering again on explore
+  1.1.9.** Explore 1.1.9 no longer builds the grid and its sortable in PHP:
+  its own field view renders them. The package view, a copy of the 1.1.8 view,
+  rendered the bare file tiles instead, one per row and as wide as the field,
+  without drag-reordering. A single-file picker lost its thumbnail size the
+  same way. The view now renders the grid like explore 1.1.9 does.
+
+### Changed
+
+- **The MediaPicker view is a copy of explore v1.1.9.** It still renders the
+  grid that explore up to v1.1.8 builds in PHP, so the package does not
+  require explore 1.1.9. Drag-reordering on Filament 5.11 and later needs
+  explore 1.1.9 (`ralphjsmit/laravel-filament-media-library` 4.1.9), though:
+  up to 1.1.8, Filament's `.fi-sc-liberated` wrapper (`display: contents`)
+  sits between the sortable list and its tiles, and Sortable.js only moves
+  the list's direct children.
+
 ## [0.2.4] — Upload ghosts on Filament 5.11 and later
 
 ### Fixed
