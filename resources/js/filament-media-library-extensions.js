@@ -301,6 +301,17 @@
                     gridCell = gridCell.parentElement
                 }
 
+                // A `display: contents` wrapper makes no box of its own: its
+                // children are the grid items (Filament 5.11 and later wrap
+                // components in `.fi-sc-liberated`). Clone the item the tile
+                // sits in.
+                while (
+                    gridCell !== anchorTile &&
+                    getComputedStyle(gridCell).display === 'contents'
+                ) {
+                    gridCell = [...gridCell.children].find((child) => child.contains(anchorTile))
+                }
+
                 return {
                     parent: gridContainer,
                     mode: 'grid',
